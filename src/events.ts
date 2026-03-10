@@ -63,7 +63,7 @@ class AccountingEvent {
   }
 
   #reverse(): void {
-    for (const entry of this.getResultingEntries()) {
+    for (const entry of [...this.getResultingEntries()]) {
       const reversingEntry = {
         amount: entry.amount.negate(),
         date: entry.date,
