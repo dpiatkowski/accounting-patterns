@@ -44,3 +44,19 @@ Deno.test("Multiple entries in SingleTemporalCollection", () => {
     "CPC",
   );
 });
+
+Deno.test("Cache is invalidated after put", () => {
+  const collection = new SingleTemporalCollection<string>();
+  const laterDate = Temporal.Instant.from("2023-06-01T01:00:00Z");
+
+  collection.put(Temporal.Instant.from("2023-01-01T01:00:00Z"), "Initial");
+
+  // Trigger milestone cache build
+  assertEquals(collection.get(laterDate), "Initial");
+
+  // Add a newer entry — this must clear the milestone cache
+  collection.put(Temporal.Instant.from("2023-05-01T01:00:00Z"), "Updated");
+
+  // Cache should be recalculated: Updated is now the effective value for laterDate
+  assertEquals(collection.get(laterDate), "Updated");
+});
